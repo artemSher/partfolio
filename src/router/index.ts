@@ -1,5 +1,5 @@
 import { useNavigate, type NavigateFunction } from "react-router-dom";
-import { useRoutes } from "react-router-dom";
+import { useRoutes, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import routes from "./config";
 
@@ -16,6 +16,7 @@ export const navigatePromise = new Promise<NavigateFunction>((resolve) => {
 });
 
 export function AppRoutes() {
+  const location = useLocation();
   const element = useRoutes(routes);
   if (!window.REACT_APP_NAVIGATE) {
     const navigate = useNavigate();
@@ -24,5 +25,8 @@ export function AppRoutes() {
       navigateResolver(window.REACT_APP_NAVIGATE);
     });
   }
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
   return element;
 }

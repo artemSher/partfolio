@@ -4,6 +4,7 @@ import Header from '../home/components/Header';
 import Footer from '../home/components/Footer';
 
 const ContactsPage = () => {
+  const ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT || 'https://readdy.ai/api/form/d419bp5pa96c2r9goh80';
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -12,7 +13,8 @@ const ContactsPage = () => {
     project: '',
     budget: '',
     message: '',
-    timeline: ''
+    timeline: '',
+    honeypot: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
@@ -30,12 +32,17 @@ const ContactsPage = () => {
     setIsSubmitting(true);
     
     try {
+      if (formData.honeypot && formData.honeypot.trim().length > 0) {
+        setSubmitStatus('success');
+        setIsSubmitting(false);
+        return;
+      }
       const formDataToSend = new FormData();
       Object.entries(formData).forEach(([key, value]) => {
         formDataToSend.append(key, value);
       });
 
-      const response = await fetch('https://readdy.ai/api/form/d419bp5pa96c2r9goh80', {
+      const response = await fetch(ENDPOINT, {
         method: 'POST',
         body: formDataToSend
       });
@@ -50,7 +57,8 @@ const ContactsPage = () => {
           project: '',
           budget: '',
           message: '',
-          timeline: ''
+          timeline: '',
+          honeypot: ''
         });
       } else {
         setSubmitStatus('error');
@@ -174,6 +182,15 @@ const ContactsPage = () => {
               )}
 
               <form onSubmit={handleSubmit} data-readdy-form className="space-y-6">
+                <input
+                  type="text"
+                  name="honeypot"
+                  value={formData.honeypot}
+                  onChange={handleInputChange}
+                  className="hidden"
+                  autoComplete="off"
+                  tabIndex={-1}
+                />
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
                     <label className="block text-sm font-medium mb-2">Имя *</label>
